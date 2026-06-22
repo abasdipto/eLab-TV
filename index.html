@@ -177,6 +177,13 @@
                     </div>
                     
                     <div class="info-actions">
+                        <!-- Quality Selector Dropdown (Hidden until HLS levels loaded) -->
+                        <div class="quality-selector-wrapper hidden" id="quality-selector-wrapper">
+                            <i class="ri-settings-3-line select-icon-quality"></i>
+                            <select id="quality-select" aria-label="Select Quality">
+                                <option value="-1">Auto Quality</option>
+                            </select>
+                        </div>
                         <button class="btn btn-secondary" id="share-stream-btn">
                             <i class="ri-share-forward-line"></i> Copy Link
                         </button>

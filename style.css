@@ -988,3 +988,51 @@ video {
         justify-content: space-between;
     }
 }
+
+/* Quality selector style in info bar */
+.quality-selector-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.select-icon-quality {
+    position: absolute;
+    left: 12px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    pointer-events: none;
+}
+
+#quality-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    border: 1px solid var(--border-glass);
+    padding: 8px 30px 8px 34px;
+    border-radius: 8px;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    min-width: 130px;
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+#quality-select:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.quality-selector-wrapper::after {
+    content: "\ea4e"; /* Remixicon down arrow */
+    font-family: 'remixicon';
+    position: absolute;
+    right: 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+

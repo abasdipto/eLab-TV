@@ -37,6 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentCategory = document.getElementById('current-category');
     const currentUrlDisplay = document.querySelector('#current-url span');
     const shareStreamBtn = document.getElementById('share-stream-btn');
+    const qualitySelectorWrapper = document.getElementById('quality-selector-wrapper');
+    const qualitySelect = document.getElementById('quality-select');
     
     // CORS Modal
     const corsModal = document.getElementById('cors-modal');
@@ -195,6 +197,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }).catch(() => {
                     showToast('Failed to copy share link', 'error');
                 });
+            }
+        });
+
+        // Quality selector change listener
+        qualitySelect.addEventListener('change', (e) => {
+            if (hlsInstance) {
+                hlsInstance.currentLevel = parseInt(e.target.value);
+                showToast(`Switched quality to: ${qualitySelect.options[qualitySelect.selectedIndex].text}`, 'info');
             }
         });
 
@@ -502,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
         videoWelcome.classList.add('hidden');
         videoError.classList.add('hidden');
         videoLoader.classList.remove('hidden');
+        qualitySelectorWrapper.classList.add('hidden');
         
         // Show info bar
         channelInfoBar.classList.remove('hidden');
@@ -534,10 +545,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Hls.isSupported()) {
                 hlsInstance = new Hls({
                     enableWorker: true,
-                    lowLatencyMode: true,
-                    maxBufferSize: 30 * 1024 * 1024, // 30MB buffer size
-                    manifestLoadingMaxRetry: 4,
-                    levelLoadingMaxRetry: 4
+                    lowLatencyMode: false, // Turn off lowLatencyMode for larger buffer sizes (absorbs network drops)
+                    maxBufferSize: 60 * 1024 * 1024, // 60MB maximum buffer size
+                    maxBufferLength: 30, // Keep 30s of video in buffer
+                    maxMaxBufferLength: 60, // Maximum 60s
+                    maxBufferHole: 0.5, // Automatically skip minor buffer gaps
+                    abrBandwidthFactor: 0.8, // Underestimate bandwidth by 20% to avoid buffering drops
+                    abrBandwidthUpFactor: 0.7,
+                    manifestLoadingMaxRetry: 6,
+                    manifestLoadingRetryDelay: 1000,
+                    levelLoadingMaxRetry: 6,
+                    levelLoadingRetryDelay: 1000,
+                    fragLoadingMaxRetry: 6,
+                    fragLoadingRetryDelay: 1000
                 });
                 
                 hlsInstance.loadSource(channel.url);
@@ -551,6 +571,26 @@ document.addEventListener('DOMContentLoaded', () => {
                         .catch(err => {
                             console.error('Autoplay blocked or stream play failed', err);
                         });
+
+                    // Populate Quality Levels Dropdown
+                    const levels = hlsInstance.levels;
+                    if (levels && levels.length > 1) {
+                        qualitySelect.innerHTML = '<option value="-1">Auto Quality</option>';
+                        levels.forEach((level, index) => {
+                            const opt = document.createElement('option');
+                            opt.value = index;
+                            const height = level.height;
+                            const bitrate = Math.round(level.bitrate / 1000);
+                            const name = level.name || (height ? `${height}p` : `Level ${index + 1}`);
+                            opt.textContent = `${name} (${bitrate} kbps)`;
+                            qualitySelect.appendChild(opt);
+                        });
+                        
+                        qualitySelect.value = hlsInstance.currentLevel;
+                        qualitySelectorWrapper.classList.remove('hidden');
+                    } else {
+                        qualitySelectorWrapper.classList.add('hidden');
+                    }
                 });
 
                 hlsInstance.on(Hls.Events.ERROR, (event, data) => {
