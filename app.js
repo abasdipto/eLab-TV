@@ -545,12 +545,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Hls.isSupported()) {
                 hlsInstance = new Hls({
                     enableWorker: true,
-                    lowLatencyMode: false, // Turn off lowLatencyMode for larger buffer sizes (absorbs network drops)
-                    maxBufferSize: 60 * 1024 * 1024, // 60MB maximum buffer size
-                    maxBufferLength: 30, // Keep 30s of video in buffer
-                    maxMaxBufferLength: 60, // Maximum 60s
-                    maxBufferHole: 0.5, // Automatically skip minor buffer gaps
-                    abrBandwidthFactor: 0.8, // Underestimate bandwidth by 20% to avoid buffering drops
+                    lowLatencyMode: false, // Disabling low latency is crucial to allow pre-buffering
+                    maxBufferLength: 90, // Aggressively buffer up to 90 seconds (1.5 mins) when network is fast
+                    maxMaxBufferLength: 180, // Buffer up to 180 seconds (3 mins) if manifest allows
+                    maxBufferSize: 250 * 1024 * 1024, // Increase memory limit to 250MB for cached video chunks
+                    maxBufferHole: 0.5, // Auto-skip minor gaps in stream
+                    highBufferWatchdogPeriod: 3, // Watchdog to keep stream moving smoothly
+                    abrBandwidthFactor: 0.8,
                     abrBandwidthUpFactor: 0.7,
                     manifestLoadingMaxRetry: 6,
                     manifestLoadingRetryDelay: 1000,
