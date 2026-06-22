@@ -1,0 +1,33 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="TSports.bd@SD" tvg-name="T Sports" tvg-logo="https://i.imgur.com/2JzlorD.png" group-title="Sports",🏏 T Sports (Bengali Live Cricket & Sports)
+https://tvsen7.aynaott.com/tsports-hd/index.m3u8
+
+#EXTINF:-1 tvg-id="FIFA.tv" tvg-name="FIFA Plus" tvg-logo="https://play-lh.googleusercontent.com/w2Y9yP2_i6T5q0YyLqKx-51WzC5yF4w7V7x6K-0W-3v6S0wE7YgJ6vY-6v8v-W4W4A" group-title="Sports",⚽ FIFA+ (FIFA World Cup Archive & Live)
+https://linear-409.redbox.com/hls/FIFA_PLUS/master.m3u8
+
+#EXTINF:-1 tvg-id="BeinSportsXtra.us" tvg-name="Bein Sports Extra" tvg-logo="https://play-lh.googleusercontent.com/9n9fGfJ5q-6z7V7w_8w7V7x6K-0W-3v6S0wE7YgJ6vY-6v8v-W4W4A" group-title="Sports",⚽ BeIN Sports XTRA (Live Football & Sports)
+https://linear-113.redbox.com/hls/BEIN_SPORTS_XTRA/master.m3u8
+
+#EXTINF:-1 tvg-id="TUDNExtra1.us" tvg-name="TUDN Extra 1" tvg-logo="https://play-lh.googleusercontent.com/9n9fGfJ5q-6z7V7w_8w7V7x6K-0W-3v6S0wE7YgJ6vY-6v8v-W4W4A" group-title="Sports",⚽ TUDN Extra (Soccer Live)
+https://linear-105.redbox.com/hls/TUDN_EXTRA_1/master.m3u8
+
+#EXTINF:-1 tvg-id="RedBullTV.at" tvg-name="Red Bull TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b5/Red_Bull_TV_logo.png" group-title="Sports",🏍️ Red Bull TV (Extreme Sports Live)
+https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8
+
+#EXTINF:-1 tvg-id="SportsGrid.us" tvg-name="SportsGrid" tvg-logo="https://play-lh.googleusercontent.com/9n9fGfJ5q-6z7V7w_8w7V7x6K-0W-3v6S0wE7YgJ6vY-6v8v-W4W4A" group-title="Sports",📊 SportsGrid (Live Sports News & Betting)
+https://live.sportsgrid.com/hls/stream.m3u8
+
+#EXTINF:-1 tvg-id="Pac12.us" tvg-name="Pac-12 Network" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d4/Pac-12_Conference_logo.svg" group-title="Sports",🏈 Pac-12 College Sports (Live US Football)
+https://linear-121.redbox.com/hls/PAC_12/master.m3u8
+
+#EXTINF:-1 tvg-id="ACCDN.us" tvg-name="ACC Digital Network" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e8/ACC_logo.svg" group-title="Sports",🏀 ACC Sports Network (Live Basketball & More)
+https://linear-214.redbox.com/hls/ACC_DIGITAL_NETWORK/master.m3u8
+
+#EXTINF:-1 tvg-id="FTF.us" tvg-name="For The Fans" tvg-logo="https://play-lh.googleusercontent.com/9n9fGfJ5q-6z7V7w_8w7V7x6K-0W-3v6S0wE7YgJ6vY-6v8v-W4W4A" group-title="Sports",🏆 FTF - For The Fans (General Live Sports)
+https://linear-305.redbox.com/hls/FOR_THE_FANS/master.m3u8
+
+#EXTINF:-1 tvg-id="ImpactWrestling.us" tvg-name="Impact Wrestling" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e4/Impact_Wrestling_logo.png" group-title="Sports",🤼 Impact Wrestling (Live Combat Sports)
+https://linear-114.redbox.com/hls/IMPACT_WRESTLING/master.m3u8
+
+#EXTINF:-1 tvg-id="WorldPokerTour.us" tvg-name="World Poker Tour" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/f6/World_Poker_Tour_logo.svg" group-title="Sports",🃏 World Poker Tour (Live Tournaments)
+https://linear-106.redbox.com/hls/WORLD_POKER_TOUR/master.m3u8

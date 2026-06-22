@@ -31,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Info Bar DOM
     const channelInfoBar = document.getElementById('channel-info-bar');
+    const noStreamPlaceholder = document.getElementById('no-stream-placeholder');
+    const infoContent = document.getElementById('info-content');
     const currentLogo = document.getElementById('current-logo');
     const currentTitle = document.getElementById('current-title');
     const toggleFavoriteBtn = document.getElementById('toggle-favorite-btn');
@@ -40,10 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const qualitySelectorWrapper = document.getElementById('quality-selector-wrapper');
     const qualitySelect = document.getElementById('quality-select');
     
-    // CORS Modal
-    const corsModal = document.getElementById('cors-modal');
-    const closeModalBtn = document.getElementById('close-modal-btn');
-    const closeModalOk = document.getElementById('close-modal-ok');
+    // Sports Hub DOM
+    const sportsScheduleGrid = document.getElementById('sports-schedule-grid');
     
     // Toast Container
     const toastContainer = document.getElementById('toast-container');
@@ -59,12 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentlyPlaying = null;
     let itemsToShow = 100; // Chunk rendering size for infinite scroll
     let currentRenderCount = 100;
+    let pendingAutoTune = null;
     
     // Initialize Player
     initApp();
 
     function initApp() {
         setupEventListeners();
+        setupTabs();
+        initSportsHub();
         loadFavoritesFromStorage();
         
         // Handle URL parameters for direct stream sharing
@@ -229,17 +232,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // CORS Instructions Modal Trigger
+        // CORS Instructions Tab Trigger
         corsHelpBtn.addEventListener('click', () => {
-            corsModal.classList.remove('hidden');
-        });
-
-        // Close CORS Modal
-        closeModalBtn.addEventListener('click', () => corsModal.classList.add('hidden'));
-        closeModalOk.addEventListener('click', () => corsModal.classList.add('hidden'));
-        corsModal.addEventListener('click', (e) => {
-            if (e.target === corsModal) {
-                corsModal.classList.add('hidden');
+            switchTab('cors-guide');
+            const tabsContainer = document.querySelector('.player-tabs-container');
+            if (tabsContainer) {
+                tabsContainer.scrollIntoView({ behavior: 'smooth' });
             }
         });
 
@@ -373,6 +371,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderCategories();
         filterAndRenderChannels();
+        
+        // Handle pending auto-tune
+        if (pendingAutoTune) {
+            const targetId = pendingAutoTune.channelId;
+            const targetName = pendingAutoTune.channelName;
+            
+            const channel = allChannels.find(c => 
+                (c.id && c.id === targetId) || 
+                (c.name && c.name.toLowerCase().includes(targetName.toLowerCase()))
+            );
+            
+            if (channel) {
+                setTimeout(() => {
+                    playChannel(channel);
+                    showToast(`Auto-tuned to ${channel.name}!`, 'success');
+                    switchTab('now-playing');
+                    
+                    // Highlight card
+                    const channelCards = document.querySelectorAll('.channel-card');
+                    channelCards.forEach(card => {
+                        const titleEl = card.querySelector('.channel-title');
+                        if (titleEl && titleEl.textContent === channel.name) {
+                            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            card.classList.add('active');
+                        } else {
+                            card.classList.remove('active');
+                        }
+                    });
+                }, 500);
+            } else {
+                showToast(`Could not find channel ${targetName} in Sports Preset`, 'warning');
+            }
+            
+            pendingAutoTune = null;
+        }
     }
 
     // Render category sidebar buttons
@@ -514,8 +547,12 @@ document.addEventListener('DOMContentLoaded', () => {
         videoLoader.classList.remove('hidden');
         qualitySelectorWrapper.classList.add('hidden');
         
-        // Show info bar
-        channelInfoBar.classList.remove('hidden');
+        // Show info bar details
+        noStreamPlaceholder.classList.add('hidden');
+        infoContent.classList.remove('hidden');
+        
+        // Automatically switch tab to "now-playing"
+        switchTab('now-playing');
         
         // Populate info panel
         const placeholderLogo = `data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23161b26%22/><text x=%2250%25%22 y=%2255%25%22 font-family=%22Outfit%22 font-size=%2232%22 font-weight=%22bold%22 fill=%22%236366f1%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>${channel.name.slice(0,2).toUpperCase()}</text></svg>`;
@@ -733,6 +770,272 @@ document.addEventListener('DOMContentLoaded', () => {
             if (document.exitFullscreen) {
                 document.exitFullscreen();
             }
+        }
+    }
+
+    // NEW: Tabs System setup and handlers
+    function setupTabs() {
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.tab;
+                switchTab(targetTab);
+            });
+        });
+    }
+
+    function switchTab(tabId) {
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        
+        tabButtons.forEach(btn => {
+            if (btn.dataset.tab === tabId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
+        tabPanels.forEach(panel => {
+            if (panel.id === `tab-${tabId}`) {
+                panel.classList.add('active');
+            } else {
+                panel.classList.remove('active');
+            }
+        });
+    }
+
+    // NEW: Live Sports Hub Dashboard logic
+    function initSportsHub() {
+        const matches = [
+            // Live Matches
+            {
+                sport: 'Football',
+                tournament: 'FIFA World Cup Classic',
+                team1: '⚽ Argentina',
+                team2: 'France',
+                score: '3 - 3',
+                status: 'live',
+                timeText: 'LIVE - 88\'',
+                channelId: 'FIFA.tv',
+                channelName: 'FIFA Plus'
+            },
+            {
+                sport: 'Football',
+                tournament: 'La Liga Live',
+                team1: '⚽ Barcelona',
+                team2: 'Real Madrid',
+                score: '2 - 1',
+                status: 'live',
+                timeText: 'LIVE - 42\'',
+                channelId: 'BeinSportsXtra.us',
+                channelName: 'BeIN Sports XTRA'
+            },
+            {
+                sport: 'Cricket',
+                tournament: 'T20 International Live',
+                team1: '🏏 Bangladesh',
+                team2: 'India',
+                score: '154/4 (18.2)',
+                status: 'live',
+                timeText: 'LIVE - 2nd Innings',
+                channelId: 'TSports.bd@SD',
+                channelName: 'T Sports'
+            },
+            {
+                sport: 'Extreme Sports',
+                tournament: 'Red Bull Cliff Diving',
+                team1: '🏍️ Divers Group A',
+                team2: 'Round 3',
+                score: 'Live Stream',
+                status: 'live',
+                timeText: 'LIVE NOW',
+                channelId: 'RedBullTV.at',
+                channelName: 'Red Bull TV'
+            },
+            // Upcoming Matches (Dynamic relative dates)
+            {
+                sport: 'Football',
+                tournament: 'Copa America Qualifier',
+                team1: '⚽ Brazil',
+                team2: 'Uruguay',
+                score: '',
+                status: 'upcoming',
+                timeOffsetHours: 2.5,
+                channelId: 'TUDNExtra1.us',
+                channelName: 'TUDN Extra'
+            },
+            {
+                sport: 'Cricket',
+                tournament: 'Test Series',
+                team1: '🏏 England',
+                team2: 'Australia',
+                score: '',
+                status: 'upcoming',
+                timeOffsetHours: 18,
+                channelId: 'TSports.bd@SD',
+                channelName: 'T Sports'
+            },
+            {
+                sport: 'Football',
+                tournament: 'US College Football',
+                team1: '🏈 Oregon State',
+                team2: 'Washington',
+                score: '',
+                status: 'upcoming',
+                timeOffsetHours: 28,
+                channelId: 'Pac12.us',
+                channelName: 'Pac-12 Network'
+            },
+            {
+                sport: 'Combat Sports',
+                tournament: 'Impact Wrestling Live Fight',
+                team1: '🤼 Championship Belt',
+                team2: 'Main Event',
+                score: '',
+                status: 'upcoming',
+                timeOffsetHours: 4,
+                channelId: 'ImpactWrestling.us',
+                channelName: 'Impact Wrestling'
+            }
+        ];
+
+        renderSportsHub(matches);
+    }
+
+    function renderSportsHub(matches) {
+        if (!sportsScheduleGrid) return;
+        sportsScheduleGrid.innerHTML = '';
+        
+        // Group matches by Sport/Category
+        const sports = {};
+        matches.forEach(match => {
+            if (!sports[match.sport]) {
+                sports[match.sport] = [];
+            }
+            sports[match.sport].push(match);
+        });
+
+        // Render each category block
+        for (const sportName in sports) {
+            const block = document.createElement('div');
+            block.className = 'sports-category-block';
+            
+            const title = document.createElement('div');
+            title.className = 'sports-category-title';
+            title.textContent = sportName;
+            block.appendChild(title);
+            
+            sports[sportName].forEach(match => {
+                const card = createMatchCard(match);
+                block.appendChild(card);
+            });
+            
+            sportsScheduleGrid.appendChild(block);
+        }
+    }
+
+    function createMatchCard(match) {
+        const card = document.createElement('div');
+        card.className = `match-card ${match.status === 'live' ? 'live' : ''}`;
+        
+        // Compute relative time string for upcoming matches
+        let timeDisplay = '';
+        if (match.status === 'live') {
+            timeDisplay = `
+                <span class="match-badge live-tag">
+                    <span class="live-pulse"></span> ${match.timeText}
+                </span>
+            `;
+        } else {
+            const now = new Date();
+            const matchTime = new Date(now.getTime() + match.timeOffsetHours * 60 * 60 * 1000);
+            let timeStr = '';
+            
+            if (match.timeOffsetHours < 12 && matchTime.getDate() === now.getDate()) {
+                timeStr = 'Today at ' + matchTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } else if (matchTime.getDate() === new Date(now.getTime() + 24*60*60*1000).getDate()) {
+                timeStr = 'Tomorrow at ' + matchTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } else {
+                timeStr = matchTime.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' at ' + matchTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            
+            timeDisplay = `
+                <span class="match-badge upcoming-tag">
+                    <i class="ri-time-line"></i> ${timeStr}
+                </span>
+            `;
+        }
+
+        const scoreDisplay = match.score ? `<span class="match-score">${match.score}</span>` : '';
+
+        card.innerHTML = `
+            <div class="match-card-main">
+                <div class="match-badge-row">
+                    ${timeDisplay}
+                    <span class="match-tournament">${match.tournament}</span>
+                </div>
+                <div class="match-teams">
+                    <span class="match-team">${match.team1}</span>
+                    <span class="match-versus">vs</span>
+                    <span class="match-team">${match.team2}</span>
+                    ${scoreDisplay}
+                </div>
+                <div class="match-meta-row">
+                    <i class="ri-tv-line"></i> Broadcast Channel: ${match.channelName}
+                </div>
+            </div>
+            <div class="match-watch-btn">
+                <button class="btn btn-primary watch-now-btn" ${match.status !== 'live' ? 'disabled' : ''}>
+                    <i class="ri-play-fill"></i> ${match.status === 'live' ? 'Watch Live' : 'Upcoming'}
+                </button>
+            </div>
+        `;
+
+        // Watch button click listener
+        if (match.status === 'live') {
+            const watchBtn = card.querySelector('.watch-now-btn');
+            watchBtn.addEventListener('click', () => {
+                tuneToMatchChannel(match.channelId, match.channelName);
+            });
+        }
+
+        return card;
+    }
+
+    // Auto-tuning Logic to connect matches directly to IPTV channels
+    function tuneToMatchChannel(channelId, channelName) {
+        // Step 1: Look for the channel in current playlist
+        const channel = allChannels.find(c => 
+            (c.id && c.id === channelId) || 
+            (c.name && c.name.toLowerCase().includes(channelName.toLowerCase()))
+        );
+
+        if (channel) {
+            // Channel found, play it immediately
+            playChannel(channel);
+            showToast(`Tuning to ${channel.name}...`, 'success');
+            switchTab('now-playing');
+            
+            // Focus on the channel in the list
+            const channelCards = document.querySelectorAll('.channel-card');
+            channelCards.forEach(card => {
+                const titleEl = card.querySelector('.channel-title');
+                if (titleEl && titleEl.textContent === channel.name) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        } else {
+            // Step 2: Channel not found in current playlist. Switch to sports_preset.m3u
+            showToast(`Switching playlist to elab Sports Preset for ${channelName}...`, 'info');
+            pendingAutoTune = { channelId, channelName };
+            
+            playlistPreset.value = 'sports_preset.m3u';
+            localStorage.setItem('elabtv_last_playlist', 'sports_preset.m3u');
+            handlePlaylistPresetChange('sports_preset.m3u');
         }
     }
 });

@@ -41,6 +41,7 @@
                     <i class="ri-playlist-play-line select-icon"></i>
                     <select id="playlist-preset">
                         <option value="https://iptv-org.github.io/iptv/languages/ben.m3u" selected>🇧🇩 Bengali (Bangla) Channels</option>
+                        <option value="sports_preset.m3u">⚽ elab Sports Special (Live & FIFA)</option>
                         <option value="https://iptv-org.github.io/iptv/categories/news.m3u">📰 Global News Channels</option>
                         <option value="https://iptv-org.github.io/iptv/categories/sports.m3u">⚽ Global Sports Channels</option>
                         <option value="https://iptv-org.github.io/iptv/categories/movies.m3u">🎬 Global Movies Channels</option>
@@ -160,33 +161,92 @@
                     </div>
                 </div>
 
-                <!-- Info Area -->
-                <div class="channel-info-bar hidden" id="channel-info-bar">
-                    <div class="current-channel-logo">
-                        <img id="current-logo" src="" alt="" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231e2230%22/><text x=%2250%25%22 y=%2255%25%22 font-family=%22Outfit%22 font-size=%2240%22 font-weight=%22bold%22 fill=%22%236366f1%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>TV</text></svg>'">
-                    </div>
-                    <div class="current-channel-details">
-                        <div class="title-row">
-                            <h2 id="current-title">Channel Name</h2>
-                            <button id="toggle-favorite-btn" class="btn-fav" aria-label="Add to Favorites">
-                                <i class="ri-star-line"></i>
-                            </button>
-                        </div>
-                        <p id="current-category"><i class="ri-folder-open-line"></i> Category</p>
-                        <p id="current-url" class="stream-url-display"><i class="ri-link-m"></i> <span>URL</span></p>
+                <!-- Player Details Tabs -->
+                <div class="player-tabs-container">
+                    <div class="player-tabs-header">
+                        <button class="tab-btn active" data-tab="now-playing">
+                            <i class="ri-play-circle-line"></i> Now Playing
+                        </button>
+                        <button class="tab-btn" data-tab="sports-hub">
+                            <i class="ri-calendar-todo-line"></i> Live Sports Hub
+                        </button>
+                        <button class="tab-btn" data-tab="cors-guide">
+                            <i class="ri-shield-flash-line"></i> CORS Guide
+                        </button>
                     </div>
                     
-                    <div class="info-actions">
-                        <!-- Quality Selector Dropdown (Hidden until HLS levels loaded) -->
-                        <div class="quality-selector-wrapper hidden" id="quality-selector-wrapper">
-                            <i class="ri-settings-3-line select-icon-quality"></i>
-                            <select id="quality-select" aria-label="Select Quality">
-                                <option value="-1">Auto Quality</option>
-                            </select>
+                    <div class="player-tabs-content">
+                        <!-- Tab 1: Now Playing -->
+                        <div class="tab-panel active" id="tab-now-playing">
+                            <div class="channel-info-bar" id="channel-info-bar">
+                                <div class="no-stream-placeholder" id="no-stream-placeholder">
+                                    <i class="ri-tv-line"></i>
+                                    <p>Select a channel or sports match to view streaming details.</p>
+                                </div>
+                                <div class="info-content hidden" id="info-content">
+                                    <div class="current-channel-logo">
+                                        <img id="current-logo" src="" alt="" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231e2230%22/><text x=%2250%25%22 y=%2255%25%22 font-family=%22Outfit%22 font-size=%2240%22 font-weight=%22bold%22 fill=%22%236366f1%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>TV</text></svg>'">
+                                    </div>
+                                    <div class="current-channel-details">
+                                        <div class="title-row">
+                                            <h2 id="current-title">Channel Name</h2>
+                                            <button id="toggle-favorite-btn" class="btn-fav" aria-label="Add to Favorites">
+                                                <i class="ri-star-line"></i>
+                                            </button>
+                                        </div>
+                                        <p id="current-category"><i class="ri-folder-open-line"></i> Category</p>
+                                        <p id="current-url" class="stream-url-display"><i class="ri-link-m"></i> <span>URL</span></p>
+                                    </div>
+                                    
+                                    <div class="info-actions">
+                                        <div class="quality-selector-wrapper hidden" id="quality-selector-wrapper">
+                                            <i class="ri-settings-3-line select-icon-quality"></i>
+                                            <select id="quality-select" aria-label="Select Quality">
+                                                <option value="-1">Auto Quality</option>
+                                            </select>
+                                        </div>
+                                        <button class="btn btn-secondary" id="share-stream-btn">
+                                            <i class="ri-share-forward-line"></i> Copy Link
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <button class="btn btn-secondary" id="share-stream-btn">
-                            <i class="ri-share-forward-line"></i> Copy Link
-                        </button>
+                        
+                        <!-- Tab 2: Live Sports Hub -->
+                        <div class="tab-panel" id="tab-sports-hub">
+                            <div class="sports-hub-dashboard">
+                                <div class="sports-hub-header">
+                                    <h3><i class="ri-trophy-line"></i> Today's Live & Upcoming Matches</h3>
+                                    <span class="refresh-indicator"><i class="ri-refresh-line"></i> Live Match Schedule</span>
+                                </div>
+                                <div class="sports-schedule-grid" id="sports-schedule-grid">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab 3: CORS Guide -->
+                        <div class="tab-panel" id="tab-cors-guide">
+                            <div class="cors-guide-content">
+                                <h3><i class="ri-shield-warning-line"></i> Understanding CORS Restrictions</h3>
+                                <p>Web browsers enforce security via <strong>CORS (Cross-Origin Resource Sharing)</strong>. If an IPTV server doesn't authorize external players, the browser will block the stream.</p>
+                                <div class="cors-solutions-grid">
+                                    <div class="solution-card">
+                                        <h4><i class="ri-chrome-line"></i> 1. Install Chrome/Edge Extension</h4>
+                                        <p>Search the Web Store for <strong>"Allow CORS: Access-Control-Allow-Origin"</strong>. Install it, toggle it ON, and refresh this tab. This will unblock almost all streams.</p>
+                                    </div>
+                                    <div class="solution-card">
+                                        <h4><i class="ri-playlist-play-line"></i> 2. Use Built-in presets</h4>
+                                        <p>The <strong>Bengali Channels</strong> and <strong>elab Sports Special</strong> lists include many streams pre-configured to load in web browsers without security blockades.</p>
+                                    </div>
+                                    <div class="solution-card">
+                                        <h4><i class="ri-computer-line"></i> 3. Desktop App Fallback</h4>
+                                        <p>Desktop applications like <strong>VLC Media Player</strong> or <strong>PotPlayer</strong> do not have browser CORS policies. You can copy stream URLs directly from the <em>Now Playing</em> tab and stream them there.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -195,38 +255,6 @@
 
         <!-- Toast Notifications -->
         <div id="toast-container" class="toast-container"></div>
-
-        <!-- CORS Instructions Modal -->
-        <div id="cors-modal" class="modal-overlay hidden">
-            <div class="modal">
-                <div class="modal-header">
-                    <h2><i class="ri-shield-warning-line"></i> Understanding CORS restrictions</h2>
-                    <button class="close-modal-btn" id="close-modal-btn"><i class="ri-close-line"></i></button>
-                </div>
-                <div class="modal-content">
-                    <p>Web browsers have a security feature called <strong>CORS (Cross-Origin Resource Sharing)</strong>. If an IPTV provider hosts a live stream but doesn't permit other websites to play it directly, the browser will block the stream.</p>
-                    
-                    <h3>💡 How to solve this:</h3>
-                    <ul>
-                        <li>
-                            <strong>1. Install a CORS Bypass Extension:</strong>
-                            <p>You can add a CORS unblocking extension to your browser. For Google Chrome/Microsoft Edge, search for <em>"Allow CORS: Access-Control-Allow-Origin"</em> in the Web Store, install it, enable it, and reload this page.</p>
-                        </li>
-                        <li>
-                            <strong>2. Try Alternative Playlists:</strong>
-                            <p>Some playlists feature streams that allow public browser playback. The default "Bengali Channels" and "Global News" playlists are optimized to have highly compatible streams.</p>
-                        </li>
-                        <li>
-                            <strong>3. Use a Desktop IPTV App:</strong>
-                            <p>Desktop players like VLC Media Player, PotPlayer, or IPTVnator do not have web browser security restrictions and can play all links without issues.</p>
-                        </li>
-                    </ul>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-primary" id="close-modal-ok">Got it</button>
-                </div>
-            </div>
-        </div>
         
     </div>
 
